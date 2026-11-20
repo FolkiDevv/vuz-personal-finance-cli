@@ -4,8 +4,7 @@ import java.nio.file.Path;
 import java.util.logging.Logger;
 import org.jspecify.annotations.NonNull;
 
-public record FinanceSettings(
-        Path storageDir, int budgetWarningPercent, int passwordMinLength, int hashIterations) {
+public record FinanceSettings(Path storageDir, int budgetWarningPercent, int passwordMinLength, int hashIterations) {
 
     private static final Logger LOG = Logger.getLogger(FinanceSettings.class.getName());
 
@@ -16,8 +15,7 @@ public record FinanceSettings(
     private static final int MAX_WARNING_PERCENT = 99;
 
     public static @NonNull FinanceSettings fromConfig(@NonNull Config config) {
-        int warningPercent =
-                config.getPositiveInt("alerts.budgetWarningPercent", DEFAULT_BUDGET_WARNING_PERCENT);
+        int warningPercent = config.getPositiveInt("alerts.budgetWarningPercent", DEFAULT_BUDGET_WARNING_PERCENT);
         if (warningPercent > MAX_WARNING_PERCENT) {
             LOG.warning("Значение alerts.budgetWarningPercent должно быть от 1 до " + MAX_WARNING_PERCENT
                     + ", используется " + DEFAULT_BUDGET_WARNING_PERCENT);

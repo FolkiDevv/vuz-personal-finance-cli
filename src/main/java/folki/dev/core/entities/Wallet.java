@@ -50,8 +50,7 @@ public final class Wallet {
             @NonNull LocalDateTime dateTime,
             @Nullable String counterparty) {
         String name = addCategory(category);
-        Operation operation =
-                new Operation(nextOperationId++, type, amount, name, description, dateTime, counterparty);
+        Operation operation = new Operation(nextOperationId++, type, amount, name, description, dateTime, counterparty);
         operations.add(operation);
         return operation;
     }

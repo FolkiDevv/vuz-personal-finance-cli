@@ -9,8 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Текущий авторизованный пользователь и его кошелёк. */
 public final class Session {
-    private static final String LOGIN_HINT =
-            "Сначала войдите: login <логин>, или зарегистрируйтесь: register <логин>";
+    private static final String LOGIN_HINT = "Сначала войдите: login <логин>, или зарегистрируйтесь: register <логин>";
 
     private final WalletService walletService;
     private @Nullable User user;

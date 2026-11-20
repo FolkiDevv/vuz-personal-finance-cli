@@ -32,9 +32,11 @@ public final class Pbkdf2PasswordHasher implements PasswordHasher {
 
     @Override
     public String hash(String password, String salt) {
-        PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), Base64.getDecoder().decode(salt), iterations, KEY_BITS);
+        PBEKeySpec spec =
+                new PBEKeySpec(password.toCharArray(), Base64.getDecoder().decode(salt), iterations, KEY_BITS);
         try {
-            byte[] hash = SecretKeyFactory.getInstance(ALGORITHM).generateSecret(spec).getEncoded();
+            byte[] hash =
+                    SecretKeyFactory.getInstance(ALGORITHM).generateSecret(spec).getEncoded();
             return Base64.getEncoder().encodeToString(hash);
         } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
             throw new IllegalStateException("PBKDF2 недоступен в этой JVM", e);

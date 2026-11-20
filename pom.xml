@@ -14,6 +14,8 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <error-prone.version>2.49.0</error-prone.version>
         <nullaway.version>0.13.8</nullaway.version>
+        <palantir-java-format.version>2.103.0</palantir-java-format.version>
+        <spotless.version>3.11.0</spotless.version>
         <junit.version>5.13.4</junit.version>
         <surefire.version>3.5.3</surefire.version>
     </properties>
@@ -72,6 +74,31 @@
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
+            </plugin>
+
+            <!-- Проверка форматирования (palantir-java-format) -->
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>${spotless.version}</version>
+                <configuration>
+                    <lineEndings>WINDOWS</lineEndings>
+                    <java>
+                        <palantirJavaFormat>
+                            <version>${palantir-java-format.version}</version>
+                        </palantirJavaFormat>
+                        <removeUnusedImports/>
+                    </java>
+                </configuration>
+                <executions>
+                    <execution>
+                        <!-- spotless:check по умолчанию привязан к фазе verify:
+                             mvn verify упадёт, если код не отформатирован -->
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
 
         </plugins>

@@ -61,7 +61,8 @@ public final class JsonWalletRepository implements WalletRepository {
             if (!wallet.owner().equals(owner)) {
                 throw new IllegalArgumentException("файл принадлежит пользователю " + wallet.owner());
             }
-            LOG.info("Кошелёк " + owner + " загружен из " + file + ": операций " + wallet.operations().size());
+            LOG.info("Кошелёк " + owner + " загружен из " + file + ": операций "
+                    + wallet.operations().size());
             return wallet;
         } catch (IOException | RuntimeException e) {
             throw new FailToLoadStorageError("Не удалось загрузить кошелёк из " + file + ": " + e.getMessage());
