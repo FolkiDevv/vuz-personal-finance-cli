@@ -139,9 +139,17 @@ public final class Wallet {
     }
 
     public @NonNull BigDecimal expenseByCategory(@NonNull String category) {
+        return sumByCategory(OperationType.EXPENSE, category);
+    }
+
+    public @NonNull BigDecimal incomeByCategory(@NonNull String category) {
+        return sumByCategory(OperationType.INCOME, category);
+    }
+
+    private @NonNull BigDecimal sumByCategory(@NonNull OperationType type, @NonNull String category) {
         String k = key(category);
         return operations.stream()
-                .filter(op -> op.isExpense() && key(op.category()).equals(k))
+                .filter(op -> op.type() == type && key(op.category()).equals(k))
                 .map(Operation::amount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }

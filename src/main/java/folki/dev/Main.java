@@ -1,6 +1,7 @@
 package folki.dev;
 
 import folki.dev.cli.AuthCommands;
+import folki.dev.cli.BudgetCommands;
 import folki.dev.cli.CliApp;
 import folki.dev.cli.CliInteraction;
 import folki.dev.cli.OperationCommands;
@@ -11,6 +12,7 @@ import folki.dev.core.exceptions.AppException;
 import folki.dev.core.ports.Notifier;
 import folki.dev.core.ports.UserRepository;
 import folki.dev.core.services.AuthService;
+import folki.dev.core.services.BudgetService;
 import folki.dev.core.services.WalletService;
 import folki.dev.infra.LoggingConfig;
 import folki.dev.infra.config.Config;
@@ -50,7 +52,8 @@ public class Main {
                 intr,
                 session,
                 new AuthCommands(intr, session, authService),
-                new OperationCommands(intr, session, walletService));
+                new OperationCommands(intr, session, walletService),
+                new BudgetCommands(intr, session, new BudgetService(notifier)));
         Runtime.getRuntime().addShutdownHook(new Thread(app::saveSession, "save-on-exit"));
         app.mainCycle();
     }

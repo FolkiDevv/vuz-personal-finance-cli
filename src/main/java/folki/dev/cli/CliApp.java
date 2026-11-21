@@ -28,6 +28,15 @@ public final class CliApp {
               balance                              баланс, сумма доходов и расходов
               history                              список операций
 
+            Категории и бюджеты:
+              category add <название>              создать категорию
+              category rename "<старое>" "<новое>" переименовать (операции и бюджет переносятся)
+              category delete <название>           удалить категорию без операций
+              categories                           список категорий с суммами
+              budget set <категория> <сумма>       установить или изменить бюджет категории
+              budget delete <категория>            удалить бюджет
+              budgets                              бюджеты и оставшийся лимит
+
             Прочее:
               help                                 эта справка
               exit                                 сохранить данные и выйти
@@ -38,18 +47,27 @@ public final class CliApp {
             Примеры:
               income 20000 Зарплата --desc "аванс"
               expense 3000 Коммунальные услуги --date 2026-11-10
+              budget set Еда 4000
+              category rename "Коммунальные услуги" ЖКХ
             """;
 
     private final Interaction intr;
     private final Session session;
     private final AuthCommands authCommands;
     private final OperationCommands operationCommands;
+    private final BudgetCommands budgetCommands;
 
-    public CliApp(Interaction intr, Session session, AuthCommands authCommands, OperationCommands operationCommands) {
+    public CliApp(
+            Interaction intr,
+            Session session,
+            AuthCommands authCommands,
+            OperationCommands operationCommands,
+            BudgetCommands budgetCommands) {
         this.intr = intr;
         this.session = session;
         this.authCommands = authCommands;
         this.operationCommands = operationCommands;
+        this.budgetCommands = budgetCommands;
     }
 
     public void mainCycle() {
@@ -104,6 +122,10 @@ public final class CliApp {
             case "expense" -> operationCommands.expense(command);
             case "balance" -> operationCommands.balance();
             case "history" -> operationCommands.history();
+            case "category" -> budgetCommands.category(command);
+            case "categories" -> budgetCommands.categories();
+            case "budget" -> budgetCommands.budget(command);
+            case "budgets" -> budgetCommands.budgets();
             case "help" -> intr.print(HELP);
             case "exit", "quit" -> {
                 return false;
