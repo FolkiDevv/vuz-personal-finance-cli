@@ -1,7 +1,9 @@
 package folki.dev.cli;
 
+import folki.dev.cli.format.MoneyFormat;
 import folki.dev.core.Interaction;
 import folki.dev.core.entities.User;
+import folki.dev.core.entities.Wallet;
 import folki.dev.core.exceptions.UserAlreadyExistsError;
 import folki.dev.core.exceptions.ValidationError;
 import folki.dev.core.services.AuthService;
@@ -51,8 +53,9 @@ public final class AuthCommands {
 
         User user = authService.login(login, password);
         session.start(user);
-        intr.print("Добро пожаловать, " + user.login + "! Операций в кошельке: "
-                + session.wallet().operations().size());
+        Wallet wallet = session.wallet();
+        intr.print("Добро пожаловать, " + user.login + "! Баланс: " + MoneyFormat.format(wallet.balance())
+                + ", операций в кошельке: " + wallet.operations().size());
     }
 
     void logout() {

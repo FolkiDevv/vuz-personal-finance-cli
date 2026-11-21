@@ -16,23 +16,40 @@ public final class CliApp {
             Войдите (login <логин>) или зарегистрируйтесь (register <логин>). Список команд — help.""";
 
     private static final String HELP = """
-            Команды:
-              register [логин]     зарегистрироваться (пароль спросит отдельно)
-              login [логин]        войти, кошелёк загрузится из файла
-              logout               сохранить кошелёк и выйти из аккаунта
-              whoami               показать текущего пользователя
-              help                 эта справка
-              exit                 сохранить данные и выйти
+            Аккаунт:
+              register [логин]                     зарегистрироваться (пароль спросит отдельно)
+              login [логин]                        войти, кошелёк загрузится из файла
+              logout                               сохранить кошелёк и выйти из аккаунта
+              whoami                               показать текущего пользователя
+
+            Операции:
+              income <сумма> <категория> [--desc описание] [--date ГГГГ-ММ-ДД]    добавить доход
+              expense <сумма> <категория> [--desc описание] [--date ГГГГ-ММ-ДД]   добавить расход
+              balance                              баланс, сумма доходов и расходов
+              history                              список операций
+
+            Прочее:
+              help                                 эта справка
+              exit                                 сохранить данные и выйти
+
+            Сумма — положительное число, до двух знаков после точки: 1500, 99.90, 99,90.
+            Категорию с пробелами можно писать как есть или в кавычках. Новая категория создаётся автоматически.
+
+            Примеры:
+              income 20000 Зарплата --desc "аванс"
+              expense 3000 Коммунальные услуги --date 2026-11-10
             """;
 
     private final Interaction intr;
     private final Session session;
     private final AuthCommands authCommands;
+    private final OperationCommands operationCommands;
 
-    public CliApp(Interaction intr, Session session, AuthCommands authCommands) {
+    public CliApp(Interaction intr, Session session, AuthCommands authCommands, OperationCommands operationCommands) {
         this.intr = intr;
         this.session = session;
         this.authCommands = authCommands;
+        this.operationCommands = operationCommands;
     }
 
     public void mainCycle() {
@@ -83,6 +100,10 @@ public final class CliApp {
             case "login" -> authCommands.login(command);
             case "logout" -> authCommands.logout();
             case "whoami" -> authCommands.whoami();
+            case "income" -> operationCommands.income(command);
+            case "expense" -> operationCommands.expense(command);
+            case "balance" -> operationCommands.balance();
+            case "history" -> operationCommands.history();
             case "help" -> intr.print(HELP);
             case "exit", "quit" -> {
                 return false;
