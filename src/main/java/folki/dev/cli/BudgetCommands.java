@@ -1,9 +1,9 @@
 package folki.dev.cli;
 
-import folki.dev.cli.format.MoneyFormat;
 import folki.dev.cli.format.ReportFormatter;
 import folki.dev.cli.format.TextTable;
 import folki.dev.core.Interaction;
+import folki.dev.core.MoneyFormat;
 import folki.dev.core.entities.Wallet;
 import folki.dev.core.exceptions.ValidationError;
 import folki.dev.core.reports.BudgetStatus;

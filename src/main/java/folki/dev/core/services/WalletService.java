@@ -21,11 +21,13 @@ public final class WalletService {
     public static final LocalDate MIN_DATE = LocalDate.of(2000, 1, 1);
 
     private final WalletRepository wallets;
+    private final AlertService alerts;
     private final Notifier notifier;
     private final Clock clock;
 
-    public WalletService(WalletRepository wallets, Notifier notifier, Clock clock) {
+    public WalletService(WalletRepository wallets, AlertService alerts, Notifier notifier, Clock clock) {
         this.wallets = wallets;
+        this.alerts = alerts;
         this.notifier = notifier;
         this.clock = clock;
     }
@@ -53,7 +55,9 @@ public final class WalletService {
             @NonNull String category,
             @Nullable String description,
             @Nullable LocalDate date) {
-        return add(wallet, OperationType.EXPENSE, amount, category, description, date);
+        Operation operation = add(wallet, OperationType.EXPENSE, amount, category, description, date);
+        alerts.afterExpense(wallet, operation);
+        return operation;
     }
 
     private @NonNull Operation add(

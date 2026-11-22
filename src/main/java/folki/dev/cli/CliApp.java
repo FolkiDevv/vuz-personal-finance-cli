@@ -41,6 +41,7 @@ public final class CliApp {
               budget set <категория> <сумма>       установить или изменить бюджет категории
               budget delete <категория>            удалить бюджет
               budgets                              бюджеты и оставшийся лимит
+              alerts                               текущие предупреждения: бюджеты, перерасход, баланс
 
             Прочее:
               help                                 эта справка
@@ -61,24 +62,20 @@ public final class CliApp {
 
     private final Interaction intr;
     private final Session session;
-    private final AuthCommands authCommands;
-    private final OperationCommands operationCommands;
-    private final BudgetCommands budgetCommands;
-    private final ReportCommands reportCommands;
+    private final SoutNotifier notifier;
+    private final AuthCommands auth;
+    private final OperationCommands operations;
+    private final BudgetCommands budgets;
+    private final ReportCommands reports;
 
-    public CliApp(
-            Interaction intr,
-            Session session,
-            AuthCommands authCommands,
-            OperationCommands operationCommands,
-            BudgetCommands budgetCommands,
-            ReportCommands reportCommands) {
+    public CliApp(Interaction intr, Session session, SoutNotifier notifier, CliCommands commands) {
         this.intr = intr;
         this.session = session;
-        this.authCommands = authCommands;
-        this.operationCommands = operationCommands;
-        this.budgetCommands = budgetCommands;
-        this.reportCommands = reportCommands;
+        this.notifier = notifier;
+        this.auth = commands.auth();
+        this.operations = commands.operations();
+        this.budgets = commands.budgets();
+        this.reports = commands.reports();
     }
 
     public void mainCycle() {
@@ -119,25 +116,28 @@ public final class CliApp {
         } catch (RuntimeException e) {
             LOG.log(Level.SEVERE, "Необработанная ошибка при выполнении команды: " + line, e);
             intr.printError("Внутренняя ошибка, подробности в логе. Попробуйте ещё раз.");
+        } finally {
+            notifier.flush();
         }
         return true;
     }
 
     private boolean execute(@NonNull Command command) {
         switch (command.name()) {
-            case "register" -> authCommands.register(command);
-            case "login" -> authCommands.login(command);
-            case "logout" -> authCommands.logout();
-            case "whoami" -> authCommands.whoami();
-            case "income" -> operationCommands.income(command);
-            case "expense" -> operationCommands.expense(command);
-            case "balance" -> operationCommands.balance();
-            case "history" -> reportCommands.history(command);
-            case "stats" -> reportCommands.stats(command);
-            case "category" -> budgetCommands.category(command);
-            case "categories" -> budgetCommands.categories();
-            case "budget" -> budgetCommands.budget(command);
-            case "budgets" -> budgetCommands.budgets();
+            case "register" -> auth.register(command);
+            case "login" -> auth.login(command);
+            case "logout" -> auth.logout();
+            case "whoami" -> auth.whoami();
+            case "income" -> operations.income(command);
+            case "expense" -> operations.expense(command);
+            case "balance" -> operations.balance();
+            case "history" -> reports.history(command);
+            case "stats" -> reports.stats(command);
+            case "category" -> budgets.category(command);
+            case "categories" -> budgets.categories();
+            case "budget" -> budgets.budget(command);
+            case "budgets" -> budgets.budgets();
+            case "alerts" -> reports.alerts();
             case "help" -> intr.print(HELP);
             case "exit", "quit" -> {
                 return false;

@@ -1,4 +1,4 @@
-package folki.dev.cli.format;
+package folki.dev.core;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;

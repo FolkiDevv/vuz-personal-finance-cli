@@ -1,5 +1,6 @@
 package folki.dev.cli.format;
 
+import folki.dev.core.MoneyFormat;
 import folki.dev.core.reports.BudgetLevel;
 import folki.dev.core.reports.BudgetStatus;
 import folki.dev.core.reports.FinanceSummary;

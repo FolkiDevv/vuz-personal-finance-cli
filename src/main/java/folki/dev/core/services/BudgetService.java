@@ -13,9 +13,11 @@ import org.jspecify.annotations.Nullable;
 public final class BudgetService {
     private static final Logger LOG = Logger.getLogger(BudgetService.class.getName());
 
+    private final AlertService alerts;
     private final Notifier notifier;
 
-    public BudgetService(Notifier notifier) {
+    public BudgetService(AlertService alerts, Notifier notifier) {
+        this.alerts = alerts;
         this.notifier = notifier;
     }
 
@@ -76,6 +78,7 @@ public final class BudgetService {
             notifier.notify("Создана новая категория «" + name + "»");
         }
         LOG.info("Кошелёк " + wallet.owner() + ": бюджет " + name + " = " + value + " (был " + previous + ")");
+        alerts.afterBudgetChange(wallet, name);
         return previous;
     }
 

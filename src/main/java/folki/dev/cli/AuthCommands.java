@@ -1,12 +1,14 @@
 package folki.dev.cli;
 
-import folki.dev.cli.format.MoneyFormat;
 import folki.dev.core.Interaction;
+import folki.dev.core.MoneyFormat;
 import folki.dev.core.entities.User;
 import folki.dev.core.entities.Wallet;
 import folki.dev.core.exceptions.UserAlreadyExistsError;
 import folki.dev.core.exceptions.ValidationError;
+import folki.dev.core.services.AlertService;
 import folki.dev.core.services.AuthService;
+import java.util.List;
 import java.util.Set;
 import org.jspecify.annotations.NonNull;
 
@@ -18,11 +20,13 @@ public final class AuthCommands {
     private final Interaction intr;
     private final Session session;
     private final AuthService authService;
+    private final AlertService alerts;
 
-    public AuthCommands(Interaction intr, Session session, AuthService authService) {
+    public AuthCommands(Interaction intr, Session session, AuthService authService, AlertService alerts) {
         this.intr = intr;
         this.session = session;
         this.authService = authService;
+        this.alerts = alerts;
     }
 
     void register(@NonNull Command command) {
@@ -56,6 +60,11 @@ public final class AuthCommands {
         Wallet wallet = session.wallet();
         intr.print("Добро пожаловать, " + user.login + "! Баланс: " + MoneyFormat.format(wallet.balance())
                 + ", операций в кошельке: " + wallet.operations().size());
+        List<String> warnings = alerts.currentWarnings(wallet);
+        if (!warnings.isEmpty()) {
+            intr.print("Обратите внимание:");
+            warnings.forEach(warning -> intr.print("[!] " + warning));
+        }
     }
 
     void logout() {

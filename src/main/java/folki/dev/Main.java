@@ -3,6 +3,7 @@ package folki.dev;
 import folki.dev.cli.AuthCommands;
 import folki.dev.cli.BudgetCommands;
 import folki.dev.cli.CliApp;
+import folki.dev.cli.CliCommands;
 import folki.dev.cli.CliInteraction;
 import folki.dev.cli.OperationCommands;
 import folki.dev.cli.ReportCommands;
@@ -10,8 +11,8 @@ import folki.dev.cli.Session;
 import folki.dev.cli.SoutNotifier;
 import folki.dev.core.Interaction;
 import folki.dev.core.exceptions.AppException;
-import folki.dev.core.ports.Notifier;
 import folki.dev.core.ports.UserRepository;
+import folki.dev.core.services.AlertService;
 import folki.dev.core.services.AuthService;
 import folki.dev.core.services.BudgetService;
 import folki.dev.core.services.StatisticsService;
@@ -44,22 +45,23 @@ public class Main {
             return;
         }
 
+        SoutNotifier notifier = new SoutNotifier(intr);
+        Clock clock = Clock.system(ZoneId.systemDefault());
+        StatisticsService statistics = new StatisticsService(settings.budgetWarningPercent());
+        AlertService alerts = new AlertService(notifier, statistics);
         AuthService authService = new AuthService(
                 users, new Pbkdf2PasswordHasher(settings.hashIterations()), settings.passwordMinLength());
-        Notifier notifier = new SoutNotifier(intr);
-        WalletService walletService = new WalletService(
-                new JsonWalletRepository(settings.walletsDir()), notifier, Clock.system(ZoneId.systemDefault()));
-
-        StatisticsService statistics = new StatisticsService(settings.budgetWarningPercent());
+        WalletService walletService =
+                new WalletService(new JsonWalletRepository(settings.walletsDir()), alerts, notifier, clock);
+        BudgetService budgetService = new BudgetService(alerts, notifier);
 
         Session session = new Session(walletService);
-        CliApp app = new CliApp(
-                intr,
-                session,
-                new AuthCommands(intr, session, authService),
+        CliCommands commands = new CliCommands(
+                new AuthCommands(intr, session, authService, alerts),
                 new OperationCommands(intr, session, walletService),
-                new BudgetCommands(intr, session, new BudgetService(notifier), statistics),
-                new ReportCommands(intr, session, statistics, new TextFileReportWriter()));
+                new BudgetCommands(intr, session, budgetService, statistics),
+                new ReportCommands(intr, session, statistics, new TextFileReportWriter(), alerts));
+        CliApp app = new CliApp(intr, session, notifier, commands);
         Runtime.getRuntime().addShutdownHook(new Thread(app::saveSession, "save-on-exit"));
         app.mainCycle();
     }

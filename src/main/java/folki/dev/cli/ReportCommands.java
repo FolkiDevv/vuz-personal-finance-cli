@@ -10,6 +10,7 @@ import folki.dev.core.exceptions.ValidationError;
 import folki.dev.core.ports.ReportWriter;
 import folki.dev.core.reports.FinanceSummary;
 import folki.dev.core.reports.OperationFilter;
+import folki.dev.core.services.AlertService;
 import folki.dev.core.services.StatisticsService;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -21,7 +22,7 @@ import java.util.Set;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-/** Команды stats и history: вывод в терминал или в файл (--out). */
+/** Команды stats, history и alerts. Отчёты выводятся в терминал или в файл (--out). */
 public final class ReportCommands {
     static final String STATS_USAGE =
             "stats [--from ГГГГ-ММ-ДД] [--to ГГГГ-ММ-ДД] [--categories \"Еда,Такси\"] [--out файл]";
@@ -34,12 +35,19 @@ public final class ReportCommands {
     private final Session session;
     private final StatisticsService statistics;
     private final ReportWriter reportWriter;
+    private final AlertService alerts;
 
-    public ReportCommands(Interaction intr, Session session, StatisticsService statistics, ReportWriter reportWriter) {
+    public ReportCommands(
+            Interaction intr,
+            Session session,
+            StatisticsService statistics,
+            ReportWriter reportWriter,
+            AlertService alerts) {
         this.intr = intr;
         this.session = session;
         this.statistics = statistics;
         this.reportWriter = reportWriter;
+        this.alerts = alerts;
     }
 
     void stats(@NonNull Command command) {
@@ -71,6 +79,15 @@ public final class ReportCommands {
             return;
         }
         output(command, "История операций", OperationsTable.render(operations, "  "));
+    }
+
+    void alerts() {
+        List<String> warnings = alerts.currentWarnings(session.wallet());
+        if (warnings.isEmpty()) {
+            intr.print("Предупреждений нет: бюджеты в норме, расходы не превышают доходы");
+            return;
+        }
+        warnings.forEach(warning -> intr.print("[!] " + warning));
     }
 
     private @NonNull OperationFilter filterFrom(@NonNull Command command) {

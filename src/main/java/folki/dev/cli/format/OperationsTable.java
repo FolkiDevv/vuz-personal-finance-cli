@@ -1,5 +1,6 @@
 package folki.dev.cli.format;
 
+import folki.dev.core.MoneyFormat;
 import folki.dev.core.entities.Operation;
 import java.time.format.DateTimeFormatter;
 import java.util.List;

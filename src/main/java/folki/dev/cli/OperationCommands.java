@@ -1,7 +1,7 @@
 package folki.dev.cli;
 
-import folki.dev.cli.format.MoneyFormat;
 import folki.dev.core.Interaction;
+import folki.dev.core.MoneyFormat;
 import folki.dev.core.entities.Operation;
 import folki.dev.core.entities.OperationType;
 import folki.dev.core.entities.Wallet;
