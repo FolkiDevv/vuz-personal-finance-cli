@@ -26,7 +26,12 @@ public final class CliApp {
               income <сумма> <категория> [--desc описание] [--date ГГГГ-ММ-ДД]    добавить доход
               expense <сумма> <категория> [--desc описание] [--date ГГГГ-ММ-ДД]   добавить расход
               balance                              баланс, сумма доходов и расходов
-              history                              список операций
+
+            Отчёты (фильтры можно комбинировать, --out пишет отчёт в файл вместо терминала):
+              stats [--from Д] [--to Д] [--categories "A,B"] [--out файл]
+                                                   доходы, расходы, суммы по категориям, бюджеты и остаток
+              history [--from Д] [--to Д] [--categories "A,B"] [--type income|expense] [--out файл]
+                                                   список операций
 
             Категории и бюджеты:
               category add <название>              создать категорию
@@ -43,12 +48,15 @@ public final class CliApp {
 
             Сумма — положительное число, до двух знаков после точки: 1500, 99.90, 99,90.
             Категорию с пробелами можно писать как есть или в кавычках. Новая категория создаётся автоматически.
+            Даты — в формате ГГГГ-ММ-ДД, границы периода включаются.
 
             Примеры:
               income 20000 Зарплата --desc "аванс"
               expense 3000 Коммунальные услуги --date 2026-11-10
               budget set Еда 4000
               category rename "Коммунальные услуги" ЖКХ
+              stats --from 2026-11-01 --to 2026-11-30 --categories "Еда,Такси"
+              stats --out reports/november.txt
             """;
 
     private final Interaction intr;
@@ -56,18 +64,21 @@ public final class CliApp {
     private final AuthCommands authCommands;
     private final OperationCommands operationCommands;
     private final BudgetCommands budgetCommands;
+    private final ReportCommands reportCommands;
 
     public CliApp(
             Interaction intr,
             Session session,
             AuthCommands authCommands,
             OperationCommands operationCommands,
-            BudgetCommands budgetCommands) {
+            BudgetCommands budgetCommands,
+            ReportCommands reportCommands) {
         this.intr = intr;
         this.session = session;
         this.authCommands = authCommands;
         this.operationCommands = operationCommands;
         this.budgetCommands = budgetCommands;
+        this.reportCommands = reportCommands;
     }
 
     public void mainCycle() {
@@ -121,7 +132,8 @@ public final class CliApp {
             case "income" -> operationCommands.income(command);
             case "expense" -> operationCommands.expense(command);
             case "balance" -> operationCommands.balance();
-            case "history" -> operationCommands.history();
+            case "history" -> reportCommands.history(command);
+            case "stats" -> reportCommands.stats(command);
             case "category" -> budgetCommands.category(command);
             case "categories" -> budgetCommands.categories();
             case "budget" -> budgetCommands.budget(command);

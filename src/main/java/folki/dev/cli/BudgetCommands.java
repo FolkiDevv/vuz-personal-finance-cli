@@ -1,15 +1,17 @@
 package folki.dev.cli;
 
 import folki.dev.cli.format.MoneyFormat;
+import folki.dev.cli.format.ReportFormatter;
 import folki.dev.cli.format.TextTable;
 import folki.dev.core.Interaction;
 import folki.dev.core.entities.Wallet;
 import folki.dev.core.exceptions.ValidationError;
+import folki.dev.core.reports.BudgetStatus;
 import folki.dev.core.services.Amounts;
 import folki.dev.core.services.BudgetService;
+import folki.dev.core.services.StatisticsService;
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import org.jspecify.annotations.NonNull;
 
@@ -26,11 +28,14 @@ public final class BudgetCommands {
     private final Interaction intr;
     private final Session session;
     private final BudgetService budgetService;
+    private final StatisticsService statistics;
 
-    public BudgetCommands(Interaction intr, Session session, BudgetService budgetService) {
+    public BudgetCommands(
+            Interaction intr, Session session, BudgetService budgetService, StatisticsService statistics) {
         this.intr = intr;
         this.session = session;
         this.budgetService = budgetService;
+        this.statistics = statistics;
     }
 
     void category(@NonNull Command command) {
@@ -111,21 +116,11 @@ public final class BudgetCommands {
     }
 
     void budgets() {
-        Wallet wallet = session.wallet();
-        Map<String, BigDecimal> budgets = wallet.budgets();
+        List<BudgetStatus> budgets = statistics.budgetStatuses(session.wallet());
         if (budgets.isEmpty()) {
             intr.print("Бюджеты не установлены. Пример: " + BUDGET_SET_USAGE);
             return;
         }
-        TextTable table = new TextTable("Категория", "Бюджет", "Потрачено", "Оставшийся бюджет").alignRight(1, 2, 3);
-        budgets.forEach((category, limit) -> {
-            BigDecimal spent = wallet.expenseByCategory(category);
-            table.addRow(
-                    category,
-                    MoneyFormat.format(limit),
-                    MoneyFormat.format(spent),
-                    MoneyFormat.format(limit.subtract(spent)));
-        });
-        intr.print(table.render("  "));
+        intr.print(ReportFormatter.budgets(budgets));
     }
 }

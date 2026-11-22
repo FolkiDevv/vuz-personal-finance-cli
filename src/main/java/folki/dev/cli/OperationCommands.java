@@ -1,7 +1,6 @@
 package folki.dev.cli;
 
 import folki.dev.cli.format.MoneyFormat;
-import folki.dev.cli.format.OperationsTable;
 import folki.dev.core.Interaction;
 import folki.dev.core.entities.Operation;
 import folki.dev.core.entities.OperationType;
@@ -9,12 +8,10 @@ import folki.dev.core.entities.Wallet;
 import folki.dev.core.services.Amounts;
 import folki.dev.core.services.WalletService;
 import java.math.BigDecimal;
-import java.util.Comparator;
-import java.util.List;
 import java.util.Set;
 import org.jspecify.annotations.NonNull;
 
-/** Команды income, expense, balance, history. */
+/** Команды income, expense, balance. */
 public final class OperationCommands {
     static final String INCOME_USAGE = "income <сумма> <категория> [--desc описание] [--date ГГГГ-ММ-ДД]";
     static final String EXPENSE_USAGE = "expense <сумма> <категория> [--desc описание] [--date ГГГГ-ММ-ДД]";
@@ -57,16 +54,5 @@ public final class OperationCommands {
         intr.print("Баланс: " + MoneyFormat.format(wallet.balance()));
         intr.print("  доходы:  " + MoneyFormat.format(wallet.totalIncome()));
         intr.print("  расходы: " + MoneyFormat.format(wallet.totalExpense()));
-    }
-
-    void history() {
-        List<Operation> operations = session.wallet().operations().stream()
-                .sorted(Comparator.comparing(Operation::dateTime).thenComparing(Operation::id))
-                .toList();
-        if (operations.isEmpty()) {
-            intr.print("Операций пока нет. Пример: " + INCOME_USAGE);
-            return;
-        }
-        intr.print(OperationsTable.render(operations, "  "));
     }
 }
