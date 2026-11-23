@@ -11,11 +11,13 @@ import java.math.BigDecimal;
 import java.util.Set;
 import org.jspecify.annotations.NonNull;
 
-/** Команды income, expense, balance. */
+/** Команды income, expense, transfer, balance. */
 public final class OperationCommands {
     static final String INCOME_USAGE = "income <сумма> <категория> [--desc описание] [--date ГГГГ-ММ-ДД]";
     static final String EXPENSE_USAGE = "expense <сумма> <категория> [--desc описание] [--date ГГГГ-ММ-ДД]";
+    static final String TRANSFER_USAGE = "transfer <логин получателя> <сумма> [--desc описание]";
     private static final Set<String> OPERATION_OPTIONS = Set.of("desc", "date");
+    private static final Set<String> TRANSFER_OPTIONS = Set.of("desc");
 
     private final Interaction intr;
     private final Session session;
@@ -47,6 +49,18 @@ public final class OperationCommands {
                         wallet, amount, category, command.option("desc"), command.dateOption("date"));
         intr.print("Добавлен " + type.title + " №" + op.id() + ": " + MoneyFormat.format(op.amount()) + " — "
                 + op.category() + ". Баланс: " + MoneyFormat.format(wallet.balance()));
+    }
+
+    void transfer(@NonNull Command command) {
+        command.allowOnly(TRANSFER_OPTIONS, TRANSFER_USAGE);
+        command.expectArgs(2, 2, TRANSFER_USAGE);
+        Wallet wallet = session.wallet();
+        String receiver = command.requireArg(0, TRANSFER_USAGE);
+        BigDecimal amount = Amounts.parse(command.requireArg(1, TRANSFER_USAGE));
+
+        Operation op = walletService.transfer(wallet, receiver, amount, command.option("desc"));
+        intr.print("Перевод №" + op.id() + " выполнен: " + MoneyFormat.format(op.amount()) + " → " + op.counterparty()
+                + ". Баланс: " + MoneyFormat.format(wallet.balance()));
     }
 
     void balance() {

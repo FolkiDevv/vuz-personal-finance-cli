@@ -25,6 +25,8 @@ public final class CliApp {
             Операции:
               income <сумма> <категория> [--desc описание] [--date ГГГГ-ММ-ДД]    добавить доход
               expense <сумма> <категория> [--desc описание] [--date ГГГГ-ММ-ДД]   добавить расход
+              transfer <логин> <сумма> [--desc описание]
+                                                   перевод другому пользователю: расход у вас, доход у него
               balance                              баланс, сумма доходов и расходов
 
             Отчёты (фильтры можно комбинировать, --out пишет отчёт в файл вместо терминала):
@@ -55,6 +57,7 @@ public final class CliApp {
               income 20000 Зарплата --desc "аванс"
               expense 3000 Коммунальные услуги --date 2026-11-10
               budget set Еда 4000
+              transfer bob 1500 --desc "за билеты"
               category rename "Коммунальные услуги" ЖКХ
               stats --from 2026-11-01 --to 2026-11-30 --categories "Еда,Такси"
               stats --out reports/november.txt
@@ -130,6 +133,7 @@ public final class CliApp {
             case "whoami" -> auth.whoami();
             case "income" -> operations.income(command);
             case "expense" -> operations.expense(command);
+            case "transfer" -> operations.transfer(command);
             case "balance" -> operations.balance();
             case "history" -> reports.history(command);
             case "stats" -> reports.stats(command);

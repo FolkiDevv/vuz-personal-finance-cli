@@ -52,7 +52,7 @@ public class Main {
         AuthService authService = new AuthService(
                 users, new Pbkdf2PasswordHasher(settings.hashIterations()), settings.passwordMinLength());
         WalletService walletService =
-                new WalletService(new JsonWalletRepository(settings.walletsDir()), alerts, notifier, clock);
+                new WalletService(new JsonWalletRepository(settings.walletsDir()), users, alerts, notifier, clock);
         BudgetService budgetService = new BudgetService(alerts, notifier);
 
         Session session = new Session(walletService);
