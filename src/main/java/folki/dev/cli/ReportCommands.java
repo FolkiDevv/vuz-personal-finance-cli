@@ -12,7 +12,6 @@ import folki.dev.core.reports.FinanceSummary;
 import folki.dev.core.reports.OperationFilter;
 import folki.dev.core.services.AlertService;
 import folki.dev.core.services.StatisticsService;
-import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -114,16 +113,10 @@ public final class ReportCommands {
     }
 
     private void output(@NonNull Command command, @NonNull String title, @NonNull String text) {
-        String out = command.option("out");
-        if (out == null) {
+        Path file = command.pathOption("out");
+        if (file == null) {
             intr.print(text);
             return;
-        }
-        Path file;
-        try {
-            file = Path.of(out);
-        } catch (InvalidPathException e) {
-            throw new ValidationError("Некорректный путь к файлу: " + out);
         }
         String header = title + " — пользователь " + session.user().login + ", сформировано "
                 + LocalDateTime.now(ZoneId.systemDefault()).format(OperationsTable.DATE_TIME) + "\n\n";

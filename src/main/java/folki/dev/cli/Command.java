@@ -1,6 +1,8 @@
 package folki.dev.cli;
 
 import folki.dev.core.exceptions.ValidationError;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -119,6 +121,23 @@ public record Command(String name, List<String> args, Map<String, String> option
 
     public @Nullable String option(@NonNull String option) {
         return options.get(option);
+    }
+
+    public @Nullable Path pathOption(@NonNull String option) {
+        String value = options.get(option);
+        return value == null ? null : toPath(value);
+    }
+
+    public @NonNull Path pathArg(int index, @NonNull String usage) {
+        return toPath(requireArg(index, usage));
+    }
+
+    private static @NonNull Path toPath(@NonNull String value) {
+        try {
+            return Path.of(value);
+        } catch (InvalidPathException e) {
+            throw new ValidationError("Некорректный путь к файлу: " + value);
+        }
     }
 
     public @Nullable LocalDate dateOption(@NonNull String option) {

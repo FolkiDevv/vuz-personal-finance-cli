@@ -17,41 +17,48 @@ public final class CliApp {
 
     private static final String HELP = """
             Аккаунт:
-              register [логин]                     зарегистрироваться (пароль спросит отдельно)
-              login [логин]                        войти, кошелёк загрузится из файла
-              logout                               сохранить кошелёк и выйти из аккаунта
-              whoami                               показать текущего пользователя
+              register [логин]                    регистрация (пароль спросит отдельно, ввод скрыт)
+              login [логин]                       вход, кошелёк загружается из файла
+              logout                              сохранить кошелёк и выйти из аккаунта
+              whoami                              текущий пользователь
 
             Операции:
-              income <сумма> <категория> [--desc описание] [--date ГГГГ-ММ-ДД]    добавить доход
-              expense <сумма> <категория> [--desc описание] [--date ГГГГ-ММ-ДД]   добавить расход
+              income <сумма> <категория> [--desc описание] [--date ГГГГ-ММ-ДД]
+                                                  добавить доход
+              expense <сумма> <категория> [--desc описание] [--date ГГГГ-ММ-ДД]
+                                                  добавить расход
               transfer <логин> <сумма> [--desc описание]
-                                                   перевод другому пользователю: расход у вас, доход у него
-              balance                              баланс, сумма доходов и расходов
-
-            Отчёты (фильтры можно комбинировать, --out пишет отчёт в файл вместо терминала):
-              stats [--from Д] [--to Д] [--categories "A,B"] [--out файл]
-                                                   доходы, расходы, суммы по категориям, бюджеты и остаток
-              history [--from Д] [--to Д] [--categories "A,B"] [--type income|expense] [--out файл]
-                                                   список операций
+                                                  перевод другому пользователю: у вас расход, у него доход
+              balance                             баланс, всего доходов и расходов
 
             Категории и бюджеты:
-              category add <название>              создать категорию
-              category rename "<старое>" "<новое>" переименовать (операции и бюджет переносятся)
-              category delete <название>           удалить категорию без операций
-              categories                           список категорий с суммами
-              budget set <категория> <сумма>       установить или изменить бюджет категории
-              budget delete <категория>            удалить бюджет
-              budgets                              бюджеты и оставшийся лимит
-              alerts                               текущие предупреждения: бюджеты, перерасход, баланс
+              categories                          категории с суммами доходов, расходов и бюджетом
+              category add <название>             создать категорию
+              category rename "<старое>" "<новое>"
+                                                  переименовать, операции и бюджет переносятся
+              category delete <название>          удалить категорию (только без операций)
+              budgets                             бюджеты, потрачено, оставшийся лимит
+              budget set <категория> <сумма>      установить или изменить бюджет
+              budget delete <категория>           удалить бюджет
+
+            Отчёты (фильтры можно комбинировать; --out пишет отчёт в файл, а не в терминал):
+              stats [--from ГГГГ-ММ-ДД] [--to ГГГГ-ММ-ДД] [--categories "Еда,Такси"] [--out файл]
+                                                  доходы и расходы всего и по категориям, бюджеты и остаток
+              history [--from ...] [--to ...] [--categories ...] [--type income|expense] [--out файл]
+                                                  список операций
+              alerts                              предупреждения: бюджеты, перерасход, нулевой баланс
+
+            Экспорт и импорт:
+              export <файл.csv|файл.json>         CSV — операции, JSON — полный снимок с бюджетами
+              import <файл.csv|файл.json>         добавить данные из файла, повторы пропускаются
 
             Прочее:
-              help                                 эта справка
-              exit                                 сохранить данные и выйти
+              help                                эта справка
+              exit                                сохранить данные и выйти (Ctrl+D тоже сохраняет)
 
-            Сумма — положительное число, до двух знаков после точки: 1500, 99.90, 99,90.
-            Категорию с пробелами можно писать как есть или в кавычках. Новая категория создаётся автоматически.
-            Даты — в формате ГГГГ-ММ-ДД, границы периода включаются.
+            Сумма — положительное число, до двух знаков после точки: 1500, 99.90 или 99,90.
+            Категорию с пробелами можно писать как есть или в кавычках. Новая категория создаётся автоматически,
+            регистр букв не важен: «еда» и «Еда» — одна категория. Даты — ГГГГ-ММ-ДД, границы периода включаются.
 
             Примеры:
               income 20000 Зарплата --desc "аванс"
@@ -61,6 +68,7 @@ public final class CliApp {
               category rename "Коммунальные услуги" ЖКХ
               stats --from 2026-11-01 --to 2026-11-30 --categories "Еда,Такси"
               stats --out reports/november.txt
+              export backup.json
             """;
 
     private final Interaction intr;
@@ -70,6 +78,7 @@ public final class CliApp {
     private final OperationCommands operations;
     private final BudgetCommands budgets;
     private final ReportCommands reports;
+    private final ExchangeCommands exchange;
 
     public CliApp(Interaction intr, Session session, SoutNotifier notifier, CliCommands commands) {
         this.intr = intr;
@@ -79,6 +88,7 @@ public final class CliApp {
         this.operations = commands.operations();
         this.budgets = commands.budgets();
         this.reports = commands.reports();
+        this.exchange = commands.exchange();
     }
 
     public void mainCycle() {
@@ -142,6 +152,8 @@ public final class CliApp {
             case "budget" -> budgets.budget(command);
             case "budgets" -> budgets.budgets();
             case "alerts" -> reports.alerts();
+            case "export" -> exchange.exportWallet(command);
+            case "import" -> exchange.importWallet(command);
             case "help" -> intr.print(HELP);
             case "exit", "quit" -> {
                 return false;
