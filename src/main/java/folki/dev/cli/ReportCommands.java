@@ -86,7 +86,7 @@ public final class ReportCommands {
             intr.print("Предупреждений нет: бюджеты в норме, расходы не превышают доходы");
             return;
         }
-        warnings.forEach(warning -> intr.print("[!] " + warning));
+        warnings.forEach(warning -> intr.print(SoutNotifier.PREFIX + warning));
     }
 
     private @NonNull OperationFilter filterFrom(@NonNull Command command) {
@@ -108,7 +108,7 @@ public final class ReportCommands {
 
     private void warnMissing(@NonNull List<String> missing) {
         for (String category : missing) {
-            intr.print("[!] Категория «" + category + "» не найдена и не учтена");
+            intr.print(SoutNotifier.PREFIX + "Категория «" + category + "» не найдена и не учтена");
         }
     }
 

@@ -63,7 +63,7 @@ public final class AuthCommands {
         List<String> warnings = alerts.currentWarnings(wallet);
         if (!warnings.isEmpty()) {
             intr.print("Обратите внимание:");
-            warnings.forEach(warning -> intr.print("[!] " + warning));
+            warnings.forEach(warning -> intr.print(SoutNotifier.PREFIX + warning));
         }
     }
 

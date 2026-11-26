@@ -10,7 +10,7 @@ import java.util.List;
  * ({@link #flush()}), чтобы сначала было видно «расход добавлен», а потом «бюджет превышен».
  */
 public final class SoutNotifier implements Notifier {
-    private static final String PREFIX = "[!] ";
+    static final String PREFIX = "[!] ";
 
     private final Interaction cliInteraction;
     private final List<String> pending = new ArrayList<>();

@@ -9,6 +9,7 @@ import folki.dev.core.exceptions.ValidationError;
 import folki.dev.core.reports.BudgetStatus;
 import folki.dev.core.services.Amounts;
 import folki.dev.core.services.BudgetService;
+import folki.dev.core.services.CategoryNames;
 import folki.dev.core.services.StatisticsService;
 import java.math.BigDecimal;
 import java.util.List;
@@ -57,8 +58,11 @@ public final class BudgetCommands {
                         + wallet.countOperations(newName));
             }
             case "delete" -> {
-                String name = budgetService.deleteCategory(wallet, command.joinArgs(1, CATEGORY_DELETE_USAGE));
-                intr.print("Категория «" + name + "» удалена");
+                String category = command.joinArgs(1, CATEGORY_DELETE_USAGE);
+                boolean hadBudget =
+                        wallet.budget(CategoryNames.normalize(category)).isPresent();
+                String name = budgetService.deleteCategory(wallet, category);
+                intr.print("Категория «" + name + "» удалена" + (hadBudget ? " вместе с её бюджетом" : ""));
             }
             case "list" -> categories();
             default ->
