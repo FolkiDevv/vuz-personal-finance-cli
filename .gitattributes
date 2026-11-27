@@ -1,0 +1,2 @@
+# Spotless требует CRLF в исходниках (lineEndings=WINDOWS): выписываем их так на любой ОС, включая CI на Linux
+*.java text eol=crlf
