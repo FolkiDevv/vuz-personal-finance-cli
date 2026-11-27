@@ -5,12 +5,13 @@ import java.io.Console;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
+import org.jspecify.annotations.Nullable;
 
 public final class CliInteraction extends Interaction {
     private final Scanner scanner;
     private final boolean consoleSwitchedToUtf8;
 
-    /** Обычный запуск: ввод в кодировке, которую JVM определила для stdin. */
+    /** Обычный запуск: ввод читается в кодировке вывода, см. {@link #inputCharset}. */
     public CliInteraction() {
         this(false);
     }
@@ -61,11 +62,26 @@ public final class CliInteraction extends Interaction {
     }
 
     private static Charset defaultInputCharset() {
-        String name = System.getProperty("stdin.encoding");
-        try {
-            return name != null ? Charset.forName(name) : StandardCharsets.UTF_8;
-        } catch (IllegalArgumentException e) {
-            return StandardCharsets.UTF_8;
+        return inputCharset(System.getProperty("stdout.encoding"), System.getProperty("stdin.encoding"));
+    }
+
+    /**
+     * Ввод приходит оттуда же, куда уходит вывод (терминал, консоль IDE), поэтому читаем его в кодировке вывода.
+     * IntelliJ IDEA задаёт JVM только кодировку вывода (UTF-8), а {@code stdin.encoding} остаётся системной
+     * (cp437/Cp1252) — по ней кириллица из консоли IDE превращалась в «Ð–Ð²Ð°...». В обычном терминале обе
+     * кодировки совпадают.
+     */
+    static Charset inputCharset(@Nullable String stdoutEncoding, @Nullable String stdinEncoding) {
+        for (String name : new String[] {stdoutEncoding, stdinEncoding}) {
+            if (name == null) {
+                continue;
+            }
+            try {
+                return Charset.forName(name);
+            } catch (IllegalArgumentException e) {
+                // неизвестная кодировка — пробуем следующую
+            }
         }
+        return StandardCharsets.UTF_8;
     }
 }
