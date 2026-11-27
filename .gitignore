@@ -43,6 +43,6 @@ build/
 *.log.lck
 
 ### Данные приложения ###
-data/
-reports/
+/data/
+/reports/
 *.csv
