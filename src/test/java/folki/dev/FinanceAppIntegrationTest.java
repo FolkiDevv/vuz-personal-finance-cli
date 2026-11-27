@@ -10,16 +10,26 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 /** Сценарии целиком: настоящие сервисы, JSON-хранилище во временной папке, ввод из списка строк. */
 class FinanceAppIntegrationTest {
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-11-20T12:00:00Z"), ZoneOffset.UTC);
     private static final Pattern BUDGET_ROW = Pattern.compile("Еда +500\\.0 +0\\.0 +500\\.0 +в норме, 0%");
 
-    @TempDir
-    Path tempDir;
+    private Path tempDir;
+
+    @BeforeEach
+    void createDir() throws Exception {
+        tempDir = TempDirs.create();
+    }
+
+    @AfterEach
+    void deleteDir() throws Exception {
+        TempDirs.delete(tempDir);
+    }
 
     private String run(String... lines) {
         FinanceSettings settings = new FinanceSettings(tempDir.resolve("data"), 80, 4, 1_000);

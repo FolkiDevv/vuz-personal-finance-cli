@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import folki.dev.TempDirs;
 import folki.dev.core.entities.Operation;
 import folki.dev.core.entities.OperationType;
 import folki.dev.core.entities.User;
@@ -17,14 +18,24 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 class JsonStorageTest {
     private static final LocalDateTime DATE = LocalDateTime.of(2026, 11, 16, 19, 30, 5);
 
-    @TempDir
-    Path tempDir;
+    private Path tempDir;
+
+    @BeforeEach
+    void createDir() throws Exception {
+        tempDir = TempDirs.create();
+    }
+
+    @AfterEach
+    void deleteDir() throws Exception {
+        TempDirs.delete(tempDir);
+    }
 
     @Test
     void savesAndLoadsUsers() {

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import folki.dev.TempDirs;
 import folki.dev.core.entities.OperationType;
 import folki.dev.core.entities.Wallet;
 import folki.dev.core.exceptions.FileAccessError;
@@ -15,15 +16,24 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 class ExchangeTest {
     private static final LocalDateTime DATE = LocalDateTime.of(2026, 11, 20, 12, 0);
 
-    @TempDir
-    Path tempDir;
+    private Path tempDir;
+
+    @BeforeEach
+    void createDir() throws Exception {
+        tempDir = TempDirs.create();
+    }
+
+    @AfterEach
+    void deleteDir() throws Exception {
+        TempDirs.delete(tempDir);
+    }
 
     private final ExchangeService exchange =
             new ExchangeService(List.of(new CsvWalletFormat(), new JsonWalletFormat()));

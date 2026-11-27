@@ -2,15 +2,26 @@ package folki.dev.infra.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import folki.dev.TempDirs;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 class FinanceSettingsTest {
-    @TempDir
-    Path tempDir;
+    private Path tempDir;
+
+    @BeforeEach
+    void createDir() throws Exception {
+        tempDir = TempDirs.create();
+    }
+
+    @AfterEach
+    void deleteDir() throws Exception {
+        TempDirs.delete(tempDir);
+    }
 
     @Test
     void readsBundledConfig() {
