@@ -2,6 +2,7 @@ package folki.dev.infra.storage;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -12,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
+import java.time.format.DateTimeParseException;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -45,6 +47,20 @@ public final class JsonFiles {
         } finally {
             Files.deleteIfExists(tmp);
         }
+    }
+
+    /** Понятное пользователю описание ошибки чтения JSON-файла, без внутренностей Gson. */
+    public static @NonNull String describeReadError(@NonNull Exception e) {
+        if (e instanceof JsonParseException) {
+            return "файл повреждён: это не корректный JSON";
+        }
+        if (e instanceof DateTimeParseException) {
+            return "некорректная дата в файле";
+        }
+        if (e instanceof IOException) {
+            return "ошибка чтения файла (" + e.getClass().getSimpleName() + ")";
+        }
+        return "некорректные данные: " + e.getMessage();
     }
 
     private static void replace(@NonNull Path tmp, @NonNull Path file) throws IOException {

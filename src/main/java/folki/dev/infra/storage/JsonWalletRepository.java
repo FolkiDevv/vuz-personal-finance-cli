@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.jspecify.annotations.NonNull;
 
@@ -65,7 +66,9 @@ public final class JsonWalletRepository implements WalletRepository {
                     + wallet.operations().size());
             return wallet;
         } catch (IOException | RuntimeException e) {
-            throw new FailToLoadStorageError("Не удалось загрузить кошелёк из " + file + ": " + e.getMessage());
+            LOG.log(Level.WARNING, "Ошибка загрузки " + file, e);
+            throw new FailToLoadStorageError("Не удалось загрузить кошелёк из " + file.toAbsolutePath() + ": "
+                    + JsonFiles.describeReadError(e) + ". Исправьте файл или восстановите его из резервной копии");
         }
     }
 

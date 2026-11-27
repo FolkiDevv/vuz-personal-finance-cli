@@ -45,6 +45,8 @@ public final class ExchangeCommands {
         ExchangeService.ImportResult result = exchange.importInto(wallet, file);
         intr.print("Импорт из " + file.getFileName() + ": добавлено операций " + result.added()
                 + ", пропущено повторов " + result.skipped() + ", бюджетов " + result.budgets());
-        alerts.currentWarnings(wallet).forEach(warning -> intr.print(SoutNotifier.PREFIX + warning));
+        if (result.added() > 0 || result.budgets() > 0) {
+            alerts.currentWarnings(wallet).forEach(warning -> intr.print(SoutNotifier.PREFIX + warning));
+        }
     }
 }

@@ -10,10 +10,14 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public final class JsonUserRepository implements UserRepository {
+    private static final Logger LOG = Logger.getLogger(JsonUserRepository.class.getName());
+
     private final Path file;
     private final Map<String, User> users = new LinkedHashMap<>();
 
@@ -42,7 +46,9 @@ public final class JsonUserRepository implements UserRepository {
                 repository.users.put(json.login(), new User(json.login(), json.passwordHash(), json.salt()));
             }
         } catch (IOException | RuntimeException e) {
-            throw new FailToLoadStorageError("Не удалось загрузить пользователей из " + file + ": " + e.getMessage());
+            LOG.log(Level.WARNING, "Ошибка загрузки " + file, e);
+            throw new FailToLoadStorageError("Не удалось загрузить пользователей из " + file.toAbsolutePath() + ": "
+                    + JsonFiles.describeReadError(e) + ". Исправьте файл или восстановите его из резервной копии");
         }
         return repository;
     }
